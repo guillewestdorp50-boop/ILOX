@@ -122,7 +122,7 @@ function startAppReleaseFeed(){
  if(releaseChannel||!sb||!profile)return;
  releaseChannel=sb.channel('westvill-app-release-client').on('postgres_changes',{event:'UPDATE',schema:'public',table:'westvill_app_release',filter:'id=eq.1'},payload=>{
   const release=payload.new||{};
-  if(!release.version||release.version==='1.1.8-build21')return;
+  if(!release.version)return;
   releaseWorkerPending=true;
   navigator.serviceWorker?.getRegistration().then(async registration=>{
    if(!registration)return;
