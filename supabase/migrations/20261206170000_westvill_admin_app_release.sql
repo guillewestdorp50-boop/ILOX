@@ -54,25 +54,7 @@ begin
     return jsonb_build_object('error', 'Solo administración puede publicar actualizaciones.');
   end if;
 
-  if coalesce(p_version, '') !~ '^1\.1\.[0-9]+-build[0-9]+
-    return jsonb_build_object('error', 'Versión o descripción inválida.');
-  end if;
-
-  insert into public.westvill_app_release (id, version, release_notes, published_at, published_by)
-  values (1, p_version, clean_notes, now(), auth.uid())
-  on conflict (id) do update
-    set version = excluded.version,
-        release_notes = excluded.release_notes,
-        published_at = excluded.published_at,
-        published_by = excluded.published_by;
-
-  return jsonb_build_object('ok', true, 'version', p_version, 'release_notes', clean_notes);
-end;
-$$;
-
-revoke all on function public.publish_westvill_app_release(text, text) from public;
-grant execute on function public.publish_westvill_app_release(text, text) to authenticated;
- or clean_notes = '' then
+  if coalesce(p_version, '') !~ '^1\.1\.[0-9]+-build[0-9]+$' or clean_notes = '' then
     return jsonb_build_object('error', 'Versión o descripción inválida.');
   end if;
 
