@@ -31,3 +31,44 @@ begin
     alter publication supabase_realtime add table public.westvill_app_release;
   end if;
 end $$;
+
+create or replace function public.publish_westvill_app_release(p_version text, p_release_notes text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+declare
+  actor_role text;
+  clean_notes text := left(trim(coalesce(p_release_notes, '')), 240);
+begin
+  if auth.uid() is null then
+    return jsonb_build_object('error', 'Sesión requerida.');
+  end if;
+
+  select role into actor_role
+  from public.westvill_profiles
+  where id = auth.uid();
+
+  if actor_role is distinct from 'admin' then
+    return jsonb_build_object('error', 'Solo administración puede publicar actualizaciones.');
+  end if;
+
+  if p_version !~ '^1\.1\.[0-9]+-build[0-9]+$' or clean_notes = '' then
+    return jsonb_build_object('error', 'Versión o descripción inválida.');
+  end if;
+
+  insert into public.westvill_app_release (id, version, release_notes, published_at, published_by)
+  values (1, p_version, clean_notes, now(), auth.uid())
+  on conflict (id) do update
+    set version = excluded.version,
+        release_notes = excluded.release_notes,
+        published_at = excluded.published_at,
+        published_by = excluded.published_by;
+
+  return jsonb_build_object('ok', true, 'version', p_version, 'release_notes', clean_notes);
+end;
+$$;
+
+revoke all on function public.publish_westvill_app_release(text, text) from public;
+grant execute on function public.publish_westvill_app_release(text, text) to authenticated;
