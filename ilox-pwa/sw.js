@@ -1,11 +1,10 @@
-const CACHE='west-vill-travel-v146';
+const CACHE='west-vill-travel-v147';
 const CORE=['./','./index.html','./manifest.webmanifest?v=7','./admin.css?v=74','./auth.js?v=87','./admin.js?v=84','./theme.js?v=2','./west-vill-logistica.jpg?v=7'];
 
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
     const cache=await caches.open(CACHE);
     await cache.addAll(CORE);
-    await self.skipWaiting();
   })());
 });
 
