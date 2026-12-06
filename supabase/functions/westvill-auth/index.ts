@@ -155,6 +155,23 @@ Deno.serve(async (req: Request) => {
       await logSecurity(input, "password-reset-complete", target.role, "success", null);
       return reply({ ok: true }, 200, origin);
     }
+    if (action === "publish-app-release") {
+      const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\\s+/i, "");
+      if (!token) return reply({ error: "Sesión requerida." }, 401, origin);
+      const { data: userData, error: userError } = await authClient.auth.getUser(token);
+      if (userError || !userData.user) return reply({ error: "Sesión vencida." }, 401, origin);
+      const { data: actor } = await admin.from("westvill_profiles").select("role").eq("id", userData.user.id).maybeSingle();
+      if (actor?.role !== "admin") { await logSecurity(input, "publish-app-release", null, "blocked", "not_admin"); return reply({ error: "Solo administración puede publicar actualizaciones." }, 403, origin); }
+      const version = String(input.version ?? "").trim();
+      const notes = String(input.release_notes ?? "").trim().slice(0, 240);
+      if (!/^1\\.1\\.\\d+-build\\d+$/.test(version) || !notes) return reply({ error: "Versión o descripción inválida." }, 400, origin);
+      const { error: releaseError } = await admin.from("westvill_app_release").upsert({
+        id: 1, version, release_notes: notes, published_at: new Date().toISOString(), published_by: userData.user.id
+      }, { onConflict: "id" });
+      if (releaseError) return reply({ error: "No se pudo publicar la actualización. Verificá que esté aplicada la migración." }, 500, origin);
+      await logSecurity(input, "publish-app-release", "admin", "success", version);
+      return reply({ ok: true, version, release_notes: notes }, 200, origin);
+    }
     if (action === "create-invite") {
       const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
       if (!token) return reply({ error: "Sesión requerida." }, 401, origin);
