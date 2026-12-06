@@ -1,11 +1,10 @@
-const CACHE='west-vill-travel-v146';
-const CORE=['./','./index.html','./manifest.webmanifest?v=7','./admin.css?v=74','./auth.js?v=87','./admin.js?v=84','./theme.js?v=2','./west-vill-logistica.jpg?v=7'];
+const CACHE='west-vill-travel-v147';
+const CORE=['./','./index.html','./manifest.webmanifest?v=7','./admin.css?v=74','./auth.js?v=88','./admin.js?v=85','./theme.js?v=2','./west-vill-logistica.jpg?v=7'];
 
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
     const cache=await caches.open(CACHE);
     await cache.addAll(CORE);
-    await self.skipWaiting();
   })());
 });
 
@@ -27,17 +26,15 @@ self.addEventListener('fetch',event=>{
   const url=new URL(request.url);
   if(url.origin!==self.location.origin) return;
   event.respondWith((async()=>{
+    const cache=await caches.open(CACHE);
+    const cached=await cache.match(request);
+    if(cached)return cached;
     try{
       const response=await fetch(request,{cache:'no-store'});
-      if(response&&response.ok){
-        const cache=await caches.open(CACHE);
-        await cache.put(request,response.clone());
-      }
+      if(response&&response.ok)await cache.put(request,response.clone());
       return response;
     }catch(error){
-      const cached=await caches.match(request);
-      if(cached)return cached;
-      if(request.mode==='navigate')return caches.match('./index.html');
+      if(request.mode==='navigate')return cache.match('./index.html');
       throw error;
     }
   })());
