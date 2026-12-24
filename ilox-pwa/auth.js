@@ -4,6 +4,22 @@ const KEY='sb_publishable_CmPT-xSeIUUtTUArdIYDgA_jhXY8nuZ';
 const API=URL+'/functions/v1/westvill-auth';
 const sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 window.wvSupabase=sb;
+async function sendWestVillPush(payload){
+ const {data:{session},error:sessionError}=await sb.auth.getSession();
+ if(sessionError)throw sessionError;
+ if(!session?.access_token)throw new Error('La sesión venció. Volvé a ingresar a WEST-VILL.');
+ const response=await fetch(URL+'/functions/v1/westvill-push',{
+  method:'POST',
+  headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+session.access_token},
+  body:JSON.stringify(payload)
+ });
+ let result={};
+ try{result=await response.json();}catch(_){}
+ if(!response.ok||result?.error)throw new Error(result?.error||'No se pudo enviar la notificación de WEST-VILL.');
+ return result;
+}
+window.wvSendPush=sendWestVillPush;
+
 const $=s=>document.querySelector(s);
 let role=null,mode='login',profile=null,activeTab='inicio',chatTarget=null,chatTargetRole=null,notificationChannel=null,messageChannel=null,requestChannel=null,incomeChannel=null,expenseChannel=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

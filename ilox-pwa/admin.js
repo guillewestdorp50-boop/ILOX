@@ -337,7 +337,19 @@ async function assign(id){
    body:(req.school_pass_id?'Administración te asignó un VIAJE ESCOLAR: ':'Administración te asignó un viaje: ')+req.origin+' → '+req.destination,
    kind:'trip_assigned',trip_id:tripId
   });
-  toast(noticeError?'Viaje asignado, pero no se pudo guardar el aviso.':'Viaje asignado. El aviso quedó registrado para entregarse por la conexión activa de WEST-VILL.');
+  let pushResult=null,pushError=null;
+  try{
+   if(typeof window.wvSendPush!=='function')throw new Error('El emisor de notificaciones no está disponible.');
+   pushResult=await window.wvSendPush({trip_id:tripId});
+  }catch(error){pushError=error;console.warn('Aviso push de viaje asignado pendiente:',error);}
+  const delivered=Number(pushResult?.sent||0)+Number(pushResult?.fcmSent||0);
+  toast(noticeError
+   ?'Viaje asignado, pero no se pudo guardar el aviso interno.'
+   :pushError
+    ?'Viaje asignado. Aviso interno guardado; notificación emergente pendiente.'
+    :delivered>0
+     ?'Viaje asignado. Notificación enviada al conductor.'
+     :'Viaje asignado. Aviso interno guardado; no hay un dispositivo con alertas externas activas.');
   await loadPage('solicitudes');
  }catch(e){toast(e.message||'No se pudo asignar el viaje.');if(button){button.disabled=false;button.textContent='Asignar viaje';}}
 }

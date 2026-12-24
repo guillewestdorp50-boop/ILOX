@@ -1,5 +1,5 @@
-const CACHE='west-vill-travel-v148';
-const CORE=['./','./index.html','./manifest.webmanifest?v=7','./admin.css?v=74','./auth.js?v=88','./admin.js?v=85','./theme.js?v=2','./west-vill-logistica.jpg?v=7'];
+const CACHE='west-vill-travel-v149';
+const CORE=['./','./index.html','./manifest.webmanifest?v=7','./admin.css?v=74','./auth.js?v=89','./admin.js?v=86','./theme.js?v=2','./west-vill-logistica.jpg?v=7'];
 
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
