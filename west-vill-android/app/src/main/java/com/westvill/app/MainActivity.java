@@ -201,7 +201,7 @@ public class MainActivity extends Activity {
     }
 
     static String notificationChannelId(String soundId) {
-        return "westvill_alerts_sound_" + soundId + "_v1";
+        return "westvill_alerts_sound_" + soundId + "_v2";
     }
 
     static int soundResourceId(android.content.Context context, String soundId) {
@@ -291,6 +291,8 @@ public class MainActivity extends Activity {
                 channelId, "Alertas WEST-VILL — " + soundId, NotificationManager.IMPORTANCE_HIGH);
         channel.setDescription("Mensajes y avisos de viajes de WEST-VILL");
         channel.enableVibration(true);
+        channel.setVibrationPattern(new long[]{0, 250, 120, 250, 120, 350});
+        channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
         channel.setSound(
                 Uri.parse("android.resource://" + getPackageName() + "/" + soundResourceId(this, soundId)),
                 new AudioAttributes.Builder()
