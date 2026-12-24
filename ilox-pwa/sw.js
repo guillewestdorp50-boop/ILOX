@@ -1,4 +1,4 @@
-const CACHE='west-vill-travel-v147';
+const CACHE='west-vill-travel-v148';
 const CORE=['./','./index.html','./manifest.webmanifest?v=7','./admin.css?v=74','./auth.js?v=88','./admin.js?v=85','./theme.js?v=2','./west-vill-logistica.jpg?v=7'];
 
 self.addEventListener('install',event=>{
@@ -42,8 +42,20 @@ self.addEventListener('fetch',event=>{
 
 self.addEventListener('push',event=>{
  let data={};try{data=event.data?event.data.json():{};}catch{}
- const options={body:data.body||'Administración te asignó un viaje.',icon:'./west-vill-logistica.jpg?v=7',badge:'./west-vill-logistica.jpg?v=7',tag:data.tag||('westvill-'+Date.now()),renotify:true,requireInteraction:false,silent:false,vibrate:[120,70,120,70,180],data:{url:data.url||'./?tab=viajes',trip_id:data.trip_id||null}};
- event.waitUntil((async()=>{await self.registration.showNotification(data.title||'¡Nuevo viaje asignado!',options);await new Promise(resolve=>setTimeout(resolve,10000));const active=await self.registration.getNotifications({tag:options.tag});active.forEach(notification=>notification.close());})());
+ const options={
+  body:data.body||'Administración te envió una novedad de WEST-VILL.',
+  icon:'./west-vill-logistica.jpg?v=7',
+  badge:'./west-vill-logistica.jpg?v=7',
+  tag:data.tag||('westvill-'+Date.now()),
+  renotify:true,
+  requireInteraction:true,
+  silent:false,
+  vibrate:[250,120,250,120,350],
+  timestamp:Date.now(),
+  data:{url:data.url||'./?tab=viajes',trip_id:data.trip_id||null}
+ };
+ // No cerrar automáticamente: Android debe conservar la alerta hasta que el usuario la descarte.
+ event.waitUntil(self.registration.showNotification(data.title||'WEST-VILL · Nuevo aviso',options));
 });
 self.addEventListener('notificationclick',event=>{
  event.notification.close();const raw=event.notification.data?.url||'./?tab=viajes';let target=new URL(raw,self.location.origin);if(target.origin!==self.location.origin)target=new URL('./?tab=viajes',self.location.origin);
