@@ -76,6 +76,8 @@ public class WestVillMessagingService extends FirebaseMessagingService {
                 channelId, "Alertas WEST-VILL — " + soundId, NotificationManager.IMPORTANCE_HIGH);
         channel.setDescription("Mensajes y avisos de viajes de WEST-VILL");
         channel.enableVibration(true);
+        channel.setVibrationPattern(new long[]{0, 250, 120, 250, 120, 350});
+        channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
         channel.setSound(Uri.parse("android.resource://" + getPackageName() + "/" +
                         MainActivity.soundResourceId(this, soundId)),
                 new AudioAttributes.Builder()
