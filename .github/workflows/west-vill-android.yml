@@ -1,5 +1,5 @@
 name: WEST-VILL Android APK
-# Build 20: splash uses FIT_CENTER to preserve the complete shield
+# Build 21: native notification channel refresh; Build 20 splash preserved
 
 on:
   workflow_dispatch:
@@ -128,7 +128,7 @@ jobs:
 
       - name: Validate release version
         run: |
-          grep -q "versionCode 20" app/build.gradle
+          grep -q "versionCode 21" app/build.gradle
           grep -q "versionName '1.1.7'" app/build.gradle
         working-directory: west-vill-android
 
